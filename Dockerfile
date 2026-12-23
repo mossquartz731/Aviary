@@ -12,7 +12,7 @@ COPY ui/ ui/
 RUN cd ui && npm run build
 
 
-FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine3.23@sha256:0525c952defebc693cdaf62cdf43afa32be5a7f377e99260642ea19c240c708e AS go-base
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe AS go-base
 WORKDIR /app
 COPY --from=xx / /
 RUN apk add --no-cache git
@@ -24,7 +24,7 @@ ARG TARGETPLATFORM
 RUN git clone --branch v0.0.35 --depth 1 https://github.com/ddvk/rmapi.git . \
     && test "$(git rev-parse HEAD)" = "74a8e2ec7f324655ef3a3890936ed78e6e13ee51" \
     && sed -i 's#"github.com/golang-jwt/jwt"#"github.com/golang-jwt/jwt/v4"#' api/api.go \
-    && go get golang.org/x/image@v0.45.0 github.com/golang-jwt/jwt/v4@v4.5.2 \
+    && go get golang.org/x/image@v0.49.0 github.com/golang-jwt/jwt/v4@v4.5.2 \
     && go mod tidy \
     && go test ./api/... \
     && CGO_ENABLED=0 xx-go build -trimpath -ldflags="-w -s" -o /out/rmapi .
